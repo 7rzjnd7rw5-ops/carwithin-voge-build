@@ -23,19 +23,19 @@ on:
       patch_url:
         description: VOGE 补丁直链（仓库内没有 voge-port.patch 时才用）
         required: false
-        default: https://aka.doubaocdn.com/s/w5EWVhmbJa
+        default: https://aka.doubaocdn.com/s/YSD8TlHfbl
       patch_sha256:
         description: 补丁 sha256（校验用，留空则不校验）
         required: false
-        default: 678359030db09fc7d7f2339b1298c4fb59912e5f24fe6e8c8393d6f6ca8abdef
+        default: 2b07bac26a492f58ffabed2fdacf5ddc8fac9f1e921884a34806210bd5f71eb9
 
 permissions:
   contents: write
 
 env:
   DEFAULT_UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
-  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/w5EWVhmbJa
-  DEFAULT_PATCH_SHA256: 678359030db09fc7d7f2339b1298c4fb59912e5f24fe6e8c8393d6f6ca8abdef
+  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/YSD8TlHfbl
+  DEFAULT_PATCH_SHA256: 2b07bac26a492f58ffabed2fdacf5ddc8fac9f1e921884a34806210bd5f71eb9
   MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
 jobs:
@@ -159,13 +159,14 @@ jobs:
           body: |
             **基于开源项目 CarWithin（AGPL-3.0）修改，专为无极 VOGE 仪表适配。**
 
-            相对 v4 的变化：输出菜单「无极」新增车型选择。
+            相对 v4 的变化：输出菜单「无极」新增车型选择，画面尺寸与码率改为跟仪表协商。
 
             - 无极 DS625X 7 寸（2026 款）：热点 VOGE- / 网关 192.168.13.1 / 1024×608 / 4.0 Mbit/s
             - 无极 250GT 7 寸（2024/25 款）：热点 VOGE-5G- / 网关 192.168.0.1 / 800×480 / 2.5 Mbit/s
             - 无极 DS800X：通用 EasyConn
 
-            面板尺寸与码率不再写死，以仪表 0x0010 报上来的值为准；切到 800×480 时会重建编码器。
+            面板尺寸不再写死：仪表在 0x0010 里报的宽高（16 对齐）与码率为准，切换尺寸时重建编码器；
+            0x20020 每 3 秒下发的画布参数也改用协商值，避免 800×480 机型被按 1024×608 建屏。
 
             IPA 未签名，自己签（全能签 / Sideloadly）。
           files: CarWithin-VOGE-unsigned.ipa
