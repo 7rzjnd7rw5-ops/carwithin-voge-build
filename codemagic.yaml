@@ -11,8 +11,8 @@ workflows:
       xcode: latest
       vars:
         UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
-        PATCH_URL: https://aka.doubaocdn.com/s/VRcEVTP19K
-        PATCH_SHA256: 075feeba087de85fe02e00f96664b1543d0babd412ec0f5cd836acc65445b3b2
+        PATCH_URL: https://aka.doubaocdn.com/s/01jlLgHx9N
+        PATCH_SHA256: 93f15fa11611c7d8bab7605797b00ddfc5b6497df1c2c9394c6f6acb013e5a29
         MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
     triggering:
