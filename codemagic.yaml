@@ -12,8 +12,8 @@ workflows:
       vars:
         UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
         # 多个镜像：CDN 对 Codemagic 机子偶发 Connection reset by peer，逐一下载重试
-        PATCH_URLS: https://aka.doubaocdn.com/s/zTBslZxpSw https://aka.doubaocdn.com/s/Wwi9MA4FLd
-        PATCH_SHA256: 66253cfaed9ccbc547130a2c130a2572af19d3f07acc9d9988d2e2689342c977
+        PATCH_URLS: https://aka.doubaocdn.com/s/ZjMIVkwGex https://aka.doubaocdn.com/s/s6rn95XzJK
+        PATCH_SHA256: 058a783da19934dd2dd334bb7b87bf295bdfc91af60dbe8fd3a2e6aaf172ecca
         MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
     triggering:
@@ -56,6 +56,9 @@ workflows:
             echo "补丁下载失败：所有地址都不可用"
             exit 1
           fi
+          echo "实际 sha256："
+          shasum -a 256 /tmp/voge-port.patch
+          echo "期望 sha256：$PATCH_SHA256"
           echo "$PATCH_SHA256  /tmp/voge-port.patch" | shasum -a 256 -c -
 
       - name: 拉上游并打补丁
