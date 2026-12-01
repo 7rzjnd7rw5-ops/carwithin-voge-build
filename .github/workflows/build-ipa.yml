@@ -1,12 +1,12 @@
-name: Build unsigned IPA (CarWithin + VOGE DS625X)
+name: Build unsigned IPA (CarWithin + VOGE)
 
 # 触发方式：
-#   1) push 到 main 且改了 workflow 或 voge-port.patch → 自动跑
+#   1) push 到 main 且改了本工作流或 voge-port.patch → 自动跑
 #   2) 仓库页 → Actions → 左侧本工作流 → Run workflow → 手动跑
-# 跑完在运行记录页底部 Artifacts 下载 CarWithin-VOGE-unsigned-ipa.zip，解压得 .ipa，
-# 用全能签 / Sideloadly 之类自己签。
+# 跑完在运行记录页底部 Artifacts 下载 zip，解压得 .ipa，用全能签 / Sideloadly 之类自己签。
 #
 # 补丁来源：优先用仓库根目录的 voge-port.patch；没有则从 PATCH_URL 下载并校验 sha256。
+# MFi 身份：开源仓库不含三件套（授权原因），从上游公开未签名包 v1.0.6 取出补进 .app。
 
 on:
   push:
@@ -23,16 +23,17 @@ on:
       patch_url:
         description: VOGE 补丁直链（仓库内没有 voge-port.patch 时才用）
         required: false
-        default: https://aka.doubaocdn.com/s/GEyyTu7pMC
+        default: https://aka.doubaocdn.com/s/w5EWVhmbJa
       patch_sha256:
         description: 补丁 sha256（校验用，留空则不校验）
         required: false
-        default: 3980e71eeea43b4af85fc4836f0c8f9ef4e54169db86603618078adfede4fed3
+        default: 678359030db09fc7d7f2339b1298c4fb59912e5f24fe6e8c8393d6f6ca8abdef
 
 env:
   DEFAULT_UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
-  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/GEyyTu7pMC
-  DEFAULT_PATCH_SHA256: 3980e71eeea43b4af85fc4836f0c8f9ef4e54169db86603618078adfede4fed3
+  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/w5EWVhmbJa
+  DEFAULT_PATCH_SHA256: 678359030db09fc7d7f2339b1298c4fb59912e5f24fe6e8c8393d6f6ca8abdef
+  MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
 jobs:
   build:
@@ -116,6 +117,27 @@ jobs:
           mkdir -p Payload
           cp -R "$APP" Payload/
           zip -qry CarWithin-VOGE-unsigned.ipa Payload
+          ls -lh CarWithin-VOGE-unsigned.ipa
+
+      - name: 注入 MFi 身份资源
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/mfi.ipa" "$MFI_SOURCE_IPA"
+          rm -rf "$RUNNER_TEMP/mfi" && mkdir -p "$RUNNER_TEMP/mfi"
+          unzip -qq "$RUNNER_TEMP/mfi.ipa" -d "$RUNNER_TEMP/mfi"
+          SRC_APP="$RUNNER_TEMP/mfi/Payload/TDSCarKit.app"
+          for f in certificate.p7b leaf.cer private.x963; do
+            if [ ! -f "$SRC_APP/$f" ]; then
+              echo "上游包里没有 $f，MFi 注入失败"
+              exit 1
+            fi
+            cp "$SRC_APP/$f" Payload/TDSCarKit.app/
+            echo "已注入 $f"
+          done
+          rm -f CarWithin-VOGE-unsigned.ipa
+          zip -qry CarWithin-VOGE-unsigned.ipa Payload
+          echo "--- 产物校验 ---"
+          unzip -l CarWithin-VOGE-unsigned.ipa | grep -E "certificate.p7b|leaf.cer|private.x963"
           ls -lh CarWithin-VOGE-unsigned.ipa
 
       - name: 上传 IPA
