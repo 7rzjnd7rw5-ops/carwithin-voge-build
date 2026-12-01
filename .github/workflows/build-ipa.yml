@@ -37,8 +37,8 @@ env:
 
 jobs:
   build:
-    runs-on: macos-14
-    timeout-minutes: 45
+    runs-on: macos-13
+    timeout-minutes: 60
 
     steps:
       - name: 取出本仓库
