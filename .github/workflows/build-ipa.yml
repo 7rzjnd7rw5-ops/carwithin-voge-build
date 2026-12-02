@@ -3,7 +3,7 @@ name: Build unsigned IPA (CarWithin + VOGE)
 # 触发方式：
 #   1) push 到 main 且改了本工作流或 voge-port.patch → 自动跑
 #   2) 仓库页 → Actions → 左侧本工作流 → Run workflow → 手动跑
-# 跑完自动发到 Release v5.3-ds625-2024-25，同时留一份 Artifact。
+# 跑完自动发到 Release v5.4-ds625-2024-25，同时留一份 Artifact。
 #
 # 补丁来源：优先用仓库根目录的 voge-port.patch；没有则从 PATCH_URL 下载并校验 sha256。
 # MFi 身份：开源仓库不含三件套（授权原因），从上游公开未签名包 v1.0.6 取出补进 .app。
@@ -23,19 +23,19 @@ on:
       patch_url:
         description: VOGE 补丁直链（仓库内没有 voge-port.patch 时才用）
         required: false
-        default: https://aka.doubaocdn.com/s/ZjMIVkwGex
+        default: https://aka.doubaocdn.com/s/CgH6cYxUhv
       patch_sha256:
         description: 补丁 sha256（校验用，留空则不校验）
         required: false
-        default: 058a783da19934dd2dd334bb7b87bf295bdfc91af60dbe8fd3a2e6aaf172ecca
+        default: e23545f929a09cbde84b3ce849a7c9af36bba6261121298e35acfe0efce754da
 
 permissions:
   contents: write
 
 env:
   DEFAULT_UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
-  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/ZjMIVkwGex
-  DEFAULT_PATCH_SHA256: 058a783da19934dd2dd334bb7b87bf295bdfc91af60dbe8fd3a2e6aaf172ecca
+  DEFAULT_PATCH_URL: https://aka.doubaocdn.com/s/CgH6cYxUhv
+  DEFAULT_PATCH_SHA256: e23545f929a09cbde84b3ce849a7c9af36bba6261121298e35acfe0efce754da
   MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
 jobs:
@@ -154,17 +154,19 @@ jobs:
       - name: 发布到 Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v5.3-ds625-2024-25
-          name: CarWithin · 无极仪表投屏 v5.3（尺寸自适应 / DS625 2026 · 250GT 2024-25）未签名
+          tag_name: v5.4-ds625-2024-25
+          name: CarWithin · 无极仪表投屏 v5.4（尺寸自适应 + 握手补发 / DS625 2026 · 250GT 2024-25）未签名
           body: |
             **基于开源项目 CarWithin（AGPL-3.0）修改，专为无极 VOGE 仪表适配。**
 
-            相对 v5.2 的变化：修掉 ReceiverViewController 里 String + Int 的编译错误（缓存键改用 String(outputMode.rawValue)），v5.2 本身在 CI 编译不过。
+            相对 v5.3 的变化：
+            - 部分固件（250GT 2025-07 批，HUID 0420250731101522）回完手机能力后不发 0x20000，仪表等不到 0x20020 前台状态约 1 秒静默断开。现改为回完 0x10011 后 300ms 未收到 0x20000 就主动开始下发 0x20020（同极享 8.51 的修法），并加只启动一次的锁。
+            - 未知控制命令的日志补上十六进制预览（最长 64 字节），便于定位 0x00010690 这类未应答命令。
 
-            功能同 v5.2：CarPlay 渲染尺寸也改成跟仪表上报的 0x0010 尺寸走（不再固定按档案 800×480 渲染），仪表报 800×336 时画面 1:1 铺满，不再缩到 70% 留黑边。
+            沿袭 v5.2/v5.3 的尺寸自适应：CarPlay 渲染尺寸跟仪表上报的 0x0010 尺寸走，仪表报 800×336 时画面 1:1 铺满，不再缩到 70% 留黑边。
 
             - 无极 DS625X 7 寸（2026 款）：热点 VOGE- / 网关 192.168.13.1 / 1024×608 / 4.0 Mbit/s（以仪表上报为准）
-            - 无极 250GT 7 寸（2024/25 款）：热点 VOGE-5G- / 网关 192.168.0.1 / 面板实测 800×336（按仪表上报）/ 2.5 Mbit/s
+            - 无极 250GT 7 寸（2024/25 款）：热点 VOGE-5G- / 网关 192.168.0.1 / 面板实测 800×336 或 800×480（按仪表上报）/ 4.0 Mbit/s
             - 无极 DS800X：通用 EasyConn
 
             IPA 未签名，自己签（全能签 / Sideloadly）。
