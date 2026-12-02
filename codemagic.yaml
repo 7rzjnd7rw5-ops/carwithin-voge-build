@@ -1,4 +1,4 @@
-# Codemagic 配置：云端编 CarWithin + VOGE 的未签名 IPA
+# Codemagic 配置：云端编 CarWithin + VOGE 的未签名 IPA（补丁版本 voge-port v5.4）
 # 用法：codemagic.io → 应用 → 选 voge-unsigned-ipa → Start new build
 # 产物：CarWithin-VOGE-unsigned.ipa（未签名，且已注入 MFi 身份）
 
@@ -12,8 +12,8 @@ workflows:
       vars:
         UPSTREAM_REF: cffbf58513558f5ad3976c7497a57d0f3eab1494
         # 多个镜像：CDN 对 Codemagic 机子偶发 Connection reset by peer，逐一下载重试
-        PATCH_URLS: https://aka.doubaocdn.com/s/ZjMIVkwGex https://aka.doubaocdn.com/s/s6rn95XzJK
-        PATCH_SHA256: 058a783da19934dd2dd334bb7b87bf295bdfc91af60dbe8fd3a2e6aaf172ecca
+        PATCH_URLS: https://aka.doubaocdn.com/s/CgH6cYxUhv https://aka.doubaocdn.com/s/ygVs23slLy
+        PATCH_SHA256: e23545f929a09cbde84b3ce849a7c9af36bba6261121298e35acfe0efce754da
         MFI_SOURCE_IPA: https://github.com/xmz28/CarWithin/releases/download/v1.0.6/CarWithin-1.0.6-unsigned.ipa
 
     triggering:
